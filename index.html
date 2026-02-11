@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3 Years Anniversary - Umar & Umma-Hani</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background:linear-gradient(135deg,#0b0614,#1a0d2b,#2b0f3f);
+  color:white;
+  text-align:center;
+}
+
+/* Fireworks Canvas */
+#fireworks{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:-1;
+}
+
+.container{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+h1{
+  color:#ff4da6;
+  text-shadow:0 0 20px #ff4da6;
+  margin-bottom:10px;
+}
+
+h2{
+  margin-bottom:15px;
+}
+
+p{
+  font-size:15px;
+  line-height:1.6;
+  max-width:420px;
+}
+
+.countdown{
+  margin-top:15px;
+  font-size:18px;
+  color:#ff99cc;
+}
+
+/* Audio Controls */
+.audio-controls{
+  margin-top:20px;
+}
+
+.audio-controls button{
+  padding:8px 15px;
+  margin:5px;
+  border:none;
+  border-radius:20px;
+  background:#ff4da6;
+  color:white;
+  cursor:pointer;
+}
+
+.audio-controls input{
+  width:150px;
+}
+
+#songTitle{
+  margin-top:8px;
+  color:#ff99cc;
+  font-size:14px;
+}
+
+/* Hearts */
+.heart{
+  position:absolute;
+  color:#ff4da6;
+  animation:float 6s linear infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(100vh);opacity:1;}
+  100%{transform:translateY(-10vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+
+  <h1>💖 Umar Garba & Umma-Hani Gambo 💖</h1>
+  <h2>💍 Celebrating 3 Beautiful Years 💍</h2>
+
+  <p>
+    Alhamdulillah for 3 beautiful years together.
+    May Allah continue to bless our love,
+    increase our happiness,
+    and grant us forever together. ❤️
+  </p>
+
+  <div class="countdown" id="countdown"></div>
+
+  <br>
+
+  <p>
+    <strong>Hausa Du’a:</strong><br>
+    Allah Ya kara mana soyayya da albarka. Ameen.
+  </p>
+
+  <br>
+
+  <p>
+    <strong>Arabic Du’a:</strong><br>
+    اللهم بارك لنا في زواجنا واجعل بيننا مودة ورحمة. آمين
+  </p>
+
+  <!-- Audio Controls -->
+  <div class="audio-controls">
+    <button onclick="prevSong()">⏮ Prev</button>
+    <button onclick="togglePlay()" id="playBtn">⏸ Pause</button>
+    <button onclick="nextSong()">⏭ Next</button>
+    <button onclick="toggleMute()" id="muteBtn">🔊 Mute</button>
+    <br><br>
+    <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1">
+    <div id="songTitle">Now Playing: Song 1 🎵</div>
+  </div>
+
+</div>
+
+<audio id="bgMusic" autoplay loop></audio>
+
+<script>
+
+// ===== SONG PLAYLIST =====
+const songs = ["Gangar so1.mp3","Godiya masoya.m4a"];
+let currentSong = 0;
+const music = document.getElementById("bgMusic");
+
+function loadSong(index){
+  music.src = songs[index];
+  music.play();
+  document.getElementById("songTitle").innerHTML =
+    "Now Playing: Song " + (index+1) + " 🎵";
+}
+
+loadSong(currentSong);
+
+// Next / Prev
+function nextSong(){
+  currentSong = (currentSong + 1) % songs.length;
+  loadSong(currentSong);
+}
+
+function prevSong(){
+  currentSong = (currentSong - 1 + songs.length) % songs.length;
+  loadSong(currentSong);
+}
+
+// Play / Pause
+function togglePlay(){
+  if(music.paused){
+    music.play();
+    playBtn.innerHTML="⏸ Pause";
+  } else {
+    music.pause();
+    playBtn.innerHTML="▶ Play";
+  }
+}
+
+// Mute
+function toggleMute(){
+  music.muted = !music.muted;
+  muteBtn.innerHTML = music.muted ? "🔇 Unmute" : "🔊 Mute";
+}
+
+// Volume
+volumeSlider.addEventListener("input", function(){
+  music.volume = this.value;
+});
+
+// ===== Countdown =====
+const weddingDate = new Date("2023-02-10");
+
+function updateCountdown(){
+  const now = new Date();
+  const diff = now - weddingDate;
+  const days = Math.floor(diff / (1000*60*60*24));
+  document.getElementById("countdown").innerHTML =
+    "Together for " + days + " beautiful days ❤️";
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+// ===== Floating Hearts =====
+function createHeart(){
+  const heart=document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML="❤";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.fontSize=(15+Math.random()*25)+"px";
+  document.body.appendChild(heart);
+  setTimeout(()=>{heart.remove();},6000);
+}
+setInterval(createHeart,500);
+
+// ===== Fireworks =====
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles=[];
+
+function createFirework(){
+  let x=Math.random()*canvas.width;
+  let y=Math.random()*canvas.height/2;
+
+  for(let i=0;i<50;i++){
+    particles.push({
+      x:x,
+      y:y,
+      angle:Math.random()*2*Math.PI,
+      speed:Math.random()*5+2,
+      life:100
+    });
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,index)=>{
+    p.x+=Math.cos(p.angle)*p.speed;
+    p.y+=Math.sin(p.angle)*p.speed;
+    p.life--;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2,0,Math.PI*2);
+    ctx.fillStyle="hsl("+Math.random()*360+",100%,60%)";
+    ctx.fill();
+
+    if(p.life<=0){
+      particles.splice(index,1);
+    }
+  });
+  requestAnimationFrame(animate);
+}
+
+setInterval(createFirework,1500);
+animate();
+
+</script>
+
+</body>
+</html>
